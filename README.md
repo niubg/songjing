@@ -2,7 +2,7 @@
 
 > 一念清净，万物自在。融合宋韵禅意美学的东方线上静修空间，支持 **PC 桌面端** 与 **手机 H5 端** 自适应访问。
 
-🌐 **在线访问地址**：[https://niubg.github.io/songjing/](https://niubg.github.io/songjing/)
+🌐 **在线访问地址**：[https://blog.niubg.com/songjing/](https://blog.niubg.com/songjing/)（`https://niubg.github.io/songjing/` 亦会自动跳转至该地址）
 
 ---
 
