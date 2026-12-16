@@ -1,0 +1,1272 @@
+/* ==========================================================================
+   Module Components: Bell / Muyu / Bowl, Sutra / Mala, Meditate, Blessing
+   ========================================================================== */
+
+/* ---------- 1. BELL SANCTUARY (撞钟 · 木鱼 · 颂钵) ---------- */
+
+.sanctuary-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.sanctuary-quote {
+  font-family: var(--font-calligraphy);
+  font-size: clamp(18px, 2.2vw, 24px);
+  color: var(--accent-gold);
+  letter-spacing: 0.14em;
+  margin: 0;
+}
+
+.instrument-stage {
+  position: relative;
+  flex: 1;
+  min-height: 460px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 18px 20px;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.instrument-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.instrument-body {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 680px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Floating calligraphic feedback words */
+.float-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+  overflow: hidden;
+}
+
+.floating-merit {
+  position: absolute;
+  font-family: var(--font-calligraphy);
+  font-size: clamp(22px, 3vw, 30px);
+  color: var(--accent-gold);
+  letter-spacing: 0.12em;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
+  white-space: nowrap;
+  transform: translate(-50%, 0);
+  animation: meritFloat 1.55s var(--ease-zen) forwards;
+}
+
+@keyframes meritFloat {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 10px) scale(0.86);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(-50%, -14px) scale(1.04);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -96px) scale(0.96);
+  }
+}
+
+/* Temple Bell SVG Assembly */
+.bell-assembly {
+  position: relative;
+  width: min(100%, 480px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+}
+
+.bell-svg {
+  width: 100%;
+  height: auto;
+  max-height: 350px;
+  overflow: visible;
+  filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.48));
+}
+
+#bell-body-group {
+  transform-origin: 240px 48px;
+  transition: transform 0.12s ease-out;
+}
+
+#bell-ram-group {
+  transform-origin: 360px 58px;
+  cursor: grab;
+}
+
+#bell-ram-group:active {
+  cursor: grabbing;
+}
+
+.ram-tension-bar {
+  width: 180px;
+  height: 5px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+  overflow: hidden;
+  margin-top: 4px;
+  opacity: 0;
+  transition: opacity var(--t-fast);
+}
+
+.ram-tension-bar.is-visible {
+  opacity: 1;
+}
+
+.ram-tension-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--accent-gold), var(--accent-seal));
+  transition: width 40ms linear;
+}
+
+/* Wooden Fish Assembly */
+.muyu-assembly {
+  position: relative;
+  width: min(100%, 340px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  padding: 12px 0;
+}
+
+.muyu-svg {
+  width: 100%;
+  height: auto;
+  max-height: 290px;
+  overflow: visible;
+  filter: drop-shadow(0 18px 26px rgba(0, 0, 0, 0.44));
+}
+
+#muyu-fish-group {
+  transform-origin: 170px 180px;
+  transition: transform 110ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#muyu-fish-group.is-struck {
+  transform: scale(0.95, 1.03) translateY(5px);
+}
+
+#muyu-mallet-group {
+  transform-origin: 300px 95px;
+  transition: transform 90ms ease-out;
+}
+
+#muyu-mallet-group.is-struck {
+  transform: rotate(-20deg) translate(-12px, 12px);
+}
+
+/* Singing Bowl Assembly */
+.bowl-assembly {
+  position: relative;
+  width: min(100%, 360px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  padding: 12px 0;
+}
+
+.bowl-svg {
+  width: 100%;
+  height: auto;
+  max-height: 290px;
+  overflow: visible;
+  filter: drop-shadow(0 20px 28px rgba(0, 0, 0, 0.45));
+}
+
+#bowl-body-group {
+  transform-origin: 180px 180px;
+  transition: transform 150ms ease;
+}
+
+#bowl-body-group.is-singing {
+  animation: bowlShimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes bowlShimmer {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.008, 0.996);
+  }
+}
+
+.instrument-controls {
+  position: relative;
+  z-index: 3;
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.instrument-hint {
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+
+.counter-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.counter-badge strong {
+  color: var(--accent-gold);
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.merit-input-chip {
+  width: 112px;
+  padding: 6px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-subtle);
+  font-size: 13px;
+  text-align: center;
+  color: var(--text-primary);
+}
+
+.bpm-slider-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+
+input[type="range"].zen-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 92px;
+  height: 4px;
+  border-radius: 99px;
+  background: var(--border-strong);
+  cursor: pointer;
+}
+
+input[type="range"].zen-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent-gold);
+  border: 2px solid var(--bg-panel-solid);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+
+/* ---------- 2. SUTRA SANCTUARY (诵经 · 抄经 · 盘念珠) ---------- */
+
+.sutra-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.sutra-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sutra-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Traditional Xuan-Paper Scroll with 朱丝栏 border */
+.sutra-scroll {
+  position: relative;
+  flex: 1;
+  min-height: 330px;
+  max-height: 52dvh;
+  overflow-y: auto;
+  overflow-x: auto;
+  padding: 26px 28px;
+  border-radius: var(--radius-md);
+  background: var(--bg-paper);
+  color: var(--bg-paper-ink);
+  border: 1px solid hsla(6, 55%, 45%, 0.35);
+  box-shadow: inset 0 0 0 6px var(--bg-paper), inset 0 0 0 7px hsla(6, 55%, 45%, 0.25), var(--shadow-soft);
+}
+
+.sutra-scroll-header {
+  text-align: center;
+  padding-bottom: 14px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid hsla(6, 55%, 45%, 0.22);
+}
+
+.sutra-scroll-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(22px, 3vw, 28px);
+  letter-spacing: 0.18em;
+  color: var(--bg-paper-ink);
+}
+
+.sutra-scroll-meta {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: hsla(28, 18%, 25%, 0.65);
+  letter-spacing: 0.14em;
+}
+
+.sutra-phrases {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sutra-phrase {
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background-color var(--t-fast), border-color var(--t-fast);
+  border-left: 2px solid transparent;
+}
+
+.sutra-phrase:hover {
+  background: rgba(160, 118, 56, 0.09);
+}
+
+.sutra-phrase.is-active {
+  background: rgba(181, 59, 42, 0.08);
+  border-left-color: hsl(6, 62%, 46%);
+}
+
+.sutra-line {
+  font-size: var(--sutra-font-size, 20px);
+  line-height: 1.9;
+  letter-spacing: 0.12em;
+  font-weight: 500;
+}
+
+.sutra-note {
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: hsla(28, 18%, 22%, 0.7);
+}
+
+/* Classical Vertical Right-to-Left Reading Mode (竖排从右至左) */
+.sutra-scroll.is-vertical {
+  max-height: 54dvh;
+  overflow-x: auto;
+  overflow-y: hidden;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.sutra-scroll.is-vertical .sutra-scroll-header {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  border-bottom: 0;
+  border-left: 1px solid hsla(6, 55%, 45%, 0.25);
+  padding-bottom: 0;
+  padding-left: 16px;
+  margin-bottom: 0;
+  height: 100%;
+  text-align: left;
+}
+
+.sutra-scroll.is-vertical .sutra-phrases {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  flex-direction: column;
+  gap: 14px;
+  height: 100%;
+}
+
+.sutra-scroll.is-vertical .sutra-phrase {
+  border-left: 0;
+  border-top: 2px solid transparent;
+  padding: 10px 8px;
+}
+
+.sutra-scroll.is-vertical .sutra-phrase.is-active {
+  border-top-color: hsl(6, 62%, 46%);
+}
+
+/* Calligraphy Tracing Mode (抄经描红) */
+.tracing-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.tracing-progress {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  color: hsla(28, 18%, 22%, 0.75);
+}
+
+.tracing-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 14px;
+  border-radius: var(--radius-sm);
+  background: rgba(160, 120, 62, 0.06);
+  border: 1px dashed hsla(6, 55%, 45%, 0.28);
+}
+
+.trace-char {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-calligraphy);
+  font-size: 28px;
+  border: 1px solid hsla(6, 55%, 45%, 0.2);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.45);
+  color: rgba(40, 30, 22, 0.22);
+  transition: color 0.25s ease, transform 0.25s ease, background-color 0.25s ease;
+}
+
+.trace-char.is-done {
+  color: hsl(28, 22%, 12%);
+  background: rgba(181, 59, 42, 0.07);
+  border-color: hsla(6, 55%, 45%, 0.45);
+  transform: scale(1.03);
+}
+
+.trace-char.is-punct {
+  width: 28px;
+  border-color: transparent;
+  background: transparent;
+  color: rgba(40, 30, 22, 0.45);
+}
+
+.trace-input-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.trace-input {
+  flex: 1;
+  min-width: 200px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid hsla(28, 22%, 22%, 0.28);
+  background: rgba(255, 255, 255, 0.72);
+  color: hsl(28, 22%, 14%);
+  font-size: 16px;
+  letter-spacing: 0.14em;
+}
+
+.sutra-scroll .pill-btn {
+  color: hsl(28, 18%, 16%);
+  border-color: hsla(28, 22%, 22%, 0.28);
+  background: rgba(160, 120, 62, 0.1);
+}
+
+.sutra-scroll .pill-btn:hover {
+  background: rgba(160, 120, 62, 0.2);
+}
+
+.sutra-playback-bar {
+  margin-top: 12px;
+  padding: 12px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.playback-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.dedication-banner {
+  margin-top: 14px;
+  padding: 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid hsla(6, 55%, 45%, 0.35);
+  background: rgba(181, 59, 42, 0.08);
+  text-align: center;
+}
+
+.dedication-banner h4 {
+  margin: 0 0 6px;
+  font-family: var(--font-calligraphy);
+  font-size: 22px;
+  color: hsl(6, 62%, 44%);
+}
+
+.dedication-banner p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+/* 108-Bead Sandalwood Mala Strip (盘念珠) */
+.mala-dock {
+  margin-top: 12px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.mala-strip-btn {
+  flex: 1;
+  min-width: 240px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+  cursor: pointer;
+  transition: border-color var(--t-fast), background-color var(--t-fast);
+}
+
+.mala-strip-btn:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-hover);
+}
+
+.mala-beads-svg {
+  flex: 1;
+  height: 44px;
+  max-width: 420px;
+  overflow: visible;
+}
+
+.mala-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* ---------- 3. MEDITATION SANCTUARY (打坐 · 一炷香 · 调息) ---------- */
+
+.meditate-layout {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 18px;
+  align-items: stretch;
+}
+
+@media (max-width: 900px) {
+  .meditate-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.meditate-arena {
+  position: relative;
+  min-height: 450px;
+  padding: 24px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  overflow: hidden;
+}
+
+#incense-smoke-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.meditate-top-readout {
+  position: relative;
+  z-index: 3;
+  text-align: center;
+}
+
+.meditate-timer {
+  font-family: var(--font-display);
+  font-size: clamp(36px, 5vw, 52px);
+  letter-spacing: 0.1em;
+  line-height: 1.1;
+  color: var(--text-primary);
+}
+
+.meditate-phase-label {
+  margin-top: 6px;
+  font-family: var(--font-calligraphy);
+  font-size: 24px;
+  color: var(--accent-gold);
+  letter-spacing: 0.16em;
+  min-height: 32px;
+}
+
+/* Breathing Lotus Halo */
+.breath-stage {
+  position: relative;
+  z-index: 1;
+  width: 210px;
+  height: 210px;
+  display: grid;
+  place-items: center;
+  margin: 8px 0;
+}
+
+.breath-halo-outer,
+.breath-halo-inner {
+  position: absolute;
+  border-radius: 50%;
+  transition: transform 0.25s linear, opacity 0.3s ease;
+}
+
+.breath-halo-outer {
+  width: 196px;
+  height: 196px;
+  border: 1px solid hsla(38, 48%, 58%, 0.28);
+  background: radial-gradient(circle, hsla(38, 48%, 58%, 0.14) 0%, transparent 72%);
+}
+
+.breath-halo-inner {
+  width: 120px;
+  height: 120px;
+  border: 1px solid hsla(38, 48%, 58%, 0.45);
+  background: radial-gradient(circle, hsla(38, 52%, 62%, 0.22) 0%, hsla(38, 48%, 58%, 0.04) 70%);
+}
+
+.breath-lotus-svg {
+  width: 84px;
+  height: 84px;
+  z-index: 2;
+  opacity: 0.92;
+  transition: transform 0.25s linear;
+}
+
+/* Bronze Incense Burner + Burning Stick */
+.incense-altar {
+  position: relative;
+  z-index: 3;
+  width: 180px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.incense-svg {
+  width: 160px;
+  height: 140px;
+  overflow: visible;
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.4));
+}
+
+.meditate-sidebar {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.side-section-title {
+  margin: 0 0 10px;
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  color: var(--text-muted);
+}
+
+.preset-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.pattern-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pattern-btn {
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-subtle);
+  transition: all var(--t-fast);
+}
+
+.pattern-btn:hover {
+  background: var(--bg-hover);
+}
+
+.pattern-btn.is-active {
+  border-color: var(--accent-gold);
+  background: var(--accent-gold-soft);
+}
+
+.pattern-btn strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.pattern-btn span {
+  display: block;
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* ---------- 4. BLESSING SANCTUARY (祈福禅签 · 放莲灯) ---------- */
+
+.blessing-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.fortune-stage {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 20px;
+  align-items: stretch;
+  flex: 1;
+}
+
+@media (max-width: 900px) {
+  .fortune-stage {
+    grid-template-columns: 1fr;
+  }
+}
+
+.tube-panel {
+  padding: 36px 20px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  text-align: center;
+}
+
+.tube-svg {
+  width: 220px;
+  height: 270px;
+  overflow: visible;
+  cursor: pointer;
+  filter: drop-shadow(0 18px 26px rgba(0, 0, 0, 0.45));
+}
+
+.tube-svg.is-shaking {
+  animation: tubeShake 0.65s ease-in-out;
+}
+
+@keyframes tubeShake {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  15% { transform: rotate(-10deg) translateY(-6px); }
+  30% { transform: rotate(10deg) translateY(-10px); }
+  45% { transform: rotate(-8deg) translateY(-4px); }
+  60% { transform: rotate(8deg) translateY(-9px); }
+  75% { transform: rotate(-5deg) translateY(-3px); }
+}
+
+#rising-stick {
+  transition: transform 0.65s var(--ease-zen);
+}
+
+.tube-svg.is-drawn #rising-stick {
+  transform: translateY(-28px);
+}
+
+/* Xuan-paper Fortune Slip Card */
+.fortune-card {
+  padding: 28px 30px;
+  border-radius: var(--radius-md);
+  background: var(--bg-paper);
+  color: var(--bg-paper-ink);
+  border: 1px solid hsla(6, 55%, 45%, 0.36);
+  box-shadow: inset 0 0 0 7px var(--bg-paper), inset 0 0 0 8px hsla(6, 55%, 45%, 0.25), var(--shadow-soft);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.fortune-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid hsla(6, 55%, 45%, 0.2);
+  padding-bottom: 14px;
+}
+
+.fortune-number {
+  font-size: 13px;
+  letter-spacing: 0.16em;
+  color: hsla(28, 18%, 22%, 0.7);
+}
+
+.fortune-title {
+  margin: 4px 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(24px, 3vw, 32px);
+  letter-spacing: 0.14em;
+}
+
+.fortune-rank-seal {
+  padding: 6px 12px;
+  border-radius: 4px;
+  border: 1.5px solid hsl(6, 62%, 46%);
+  color: hsl(6, 62%, 46%);
+  font-family: var(--font-calligraphy);
+  font-size: 20px;
+  line-height: 1.1;
+  flex-shrink: 0;
+}
+
+.fortune-poem {
+  margin: 0;
+  padding: 14px 18px;
+  border-left: 3px solid hsl(6, 62%, 46%);
+  background: rgba(181, 59, 42, 0.045);
+  font-family: var(--font-display);
+  font-size: clamp(18px, 2.2vw, 22px);
+  line-height: 1.95;
+  letter-spacing: 0.14em;
+}
+
+.fortune-meaning {
+  font-size: 15px;
+  line-height: 1.8;
+  color: hsla(28, 18%, 18%, 0.88);
+}
+
+.fortune-yiji {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-size: 14px;
+}
+
+.yiji-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.yiji-tag {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.yiji-tag.is-yi {
+  background: hsla(160, 32%, 34%, 0.14);
+  color: hsl(160, 38%, 28%);
+}
+
+.yiji-tag.is-ji {
+  background: hsla(6, 60%, 44%, 0.14);
+  color: hsl(6, 60%, 40%);
+}
+
+.fortune-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 8px;
+}
+
+/* Lotus Wish Pond (莲灯祈愿池) */
+.pond-panel {
+  position: relative;
+  flex: 1;
+  min-height: 460px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.pond-canvas-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 340px;
+  background: radial-gradient(ellipse at 50% 18%, hsla(212, 32%, 18%, 0.55) 0%, hsla(215, 28%, 8%, 0.92) 75%);
+  cursor: pointer;
+}
+
+#pond-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.pond-wish-tooltip {
+  position: absolute;
+  left: 50%;
+  top: 16px;
+  transform: translateX(-50%);
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-panel);
+  border: 1px solid var(--border-strong);
+  font-size: 13.5px;
+  letter-spacing: 0.08em;
+  color: var(--text-primary);
+  pointer-events: none;
+  box-shadow: var(--shadow-soft);
+  max-width: min(90%, 440px);
+  text-align: center;
+}
+
+.pond-composer {
+  padding: 14px 16px;
+  border-top: 1px solid var(--border-hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.wish-quick-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.wish-chip {
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.wish-chip:hover {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+.wish-input-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.wish-input {
+  flex: 1;
+  min-width: 180px;
+  padding: 9px 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  font-size: 14px;
+}
+
+.lantern-color-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.color-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  box-shadow: 0 0 0 1px var(--border-strong);
+  transition: transform var(--t-fast), border-color var(--t-fast);
+}
+
+.color-dot.is-active {
+  transform: scale(1.15);
+  border-color: var(--text-primary);
+}
+
+/* ---------- 5. AMBIENT MIXER POPOVER & PRACTICE JOURNAL MODAL ---------- */
+
+.popover-panel {
+  position: fixed;
+  top: calc(var(--header-h) + 10px);
+  right: 20px;
+  width: min(340px, calc(100vw - 24px));
+  z-index: var(--z-popover);
+  padding: 18px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-panel-solid);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-deep);
+}
+
+.popover-panel[hidden] {
+  display: none !important;
+}
+
+.mixer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.mixer-head h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+}
+
+.mixer-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.mixer-channels {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.mixer-row {
+  display: grid;
+  grid-template-columns: 74px 1fr 34px;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.mixer-row input[type="range"] {
+  width: 100%;
+}
+
+.mixer-val {
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+/* Practice Journal Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  padding: 20px;
+  background: rgba(10, 8, 6, 0.72);
+  backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  overflow-y: auto;
+}
+
+.modal-backdrop[hidden] {
+  display: none !important;
+}
+
+.journal-dialog {
+  width: min(620px, 100%);
+  max-height: 88dvh;
+  overflow-y: auto;
+  padding: 28px 26px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-panel-solid);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-deep);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.journal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--border-hairline);
+  padding-bottom: 14px;
+}
+
+.journal-realm {
+  font-family: var(--font-calligraphy);
+  font-size: 28px;
+  color: var(--accent-gold);
+  margin: 0;
+  letter-spacing: 0.12em;
+}
+
+.journal-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+@media (max-width: 560px) {
+  .journal-stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.stat-tile {
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+}
+
+.stat-tile span {
+  display: block;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.stat-tile strong {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--font-display);
+  font-size: 22px;
+  color: var(--text-primary);
+}
+
+.seals-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.zen-seal-badge {
+  padding: 7px 12px;
+  border-radius: 4px;
+  border: 1px dashed var(--border-hairline);
+  color: var(--text-muted);
+  font-size: 13px;
+  letter-spacing: 0.1em;
+}
+
+.zen-seal-badge.is-earned {
+  border-style: solid;
+  border-color: var(--accent-seal);
+  color: var(--accent-seal);
+  background: hsla(6, 62%, 46%, 0.1);
+  font-family: var(--font-calligraphy);
+  font-size: 16px;
+}
+
+.journal-log-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.log-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  padding: 6px 10px;
+  border-radius: var(--radius-xs);
+  background: var(--bg-subtle);
+}
+
+.log-row time {
+  color: var(--text-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* Small Screen Polish */
+@media (max-width: 540px) {
+  .sutra-scroll {
+    padding: 18px 16px;
+    max-height: 46dvh;
+  }
+
+  .fortune-card {
+    padding: 20px 18px;
+  }
+
+  .instrument-stage {
+    min-height: 390px;
+    padding: 16px 12px;
+  }
+
+  .meditate-arena {
+    min-height: 390px;
+  }
+}

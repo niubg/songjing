@@ -1,0 +1,107 @@
+/* ==========================================================================
+   Song-Dynasty Zen Ink Design Tokens (夜禅幽境 & 宣纸素雅)
+   ========================================================================== */
+
+:root {
+  /* Fonts */
+  --font-serif: "Noto Serif SC", "Songti SC", "STSong", "Noto Serif CJK SC", "SimSun", Georgia, serif;
+  --font-calligraphy: "Ma Shan Zheng", "ZCOOL XiaoWei", "STKaiti", "KaiTi", "Noto Serif SC", serif;
+  --font-display: "ZCOOL XiaoWei", "Noto Serif SC", "Songti SC", serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  /* Radii & Spacing */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
+
+  /* Layout Dimensions */
+  --header-h: 64px;
+  --mobile-nav-h: 64px;
+  --container-max: 1180px;
+
+  /* Transitions */
+  --ease-zen: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-fast: 180ms var(--ease-zen);
+  --t-med: 340ms var(--ease-zen);
+  --t-slow: 800ms var(--ease-zen);
+
+  /* Z-index Scale */
+  --z-bg: 0;
+  --z-canvas: 2;
+  --z-stage: 10;
+  --z-header: 30;
+  --z-mobile-nav: 35;
+  --z-popover: 50;
+  --z-modal: 60;
+  --z-toast: 80;
+}
+
+/* Night Zen Theme (Default: 深沉墨漆 · 古铜金 · 宣纸白) */
+html[data-theme="night"] {
+  --bg-base: hsl(30, 14%, 9%);
+  --bg-elevated: hsla(30, 14%, 13%, 0.76);
+  --bg-panel: hsla(30, 15%, 12%, 0.84);
+  --bg-panel-solid: hsl(30, 14%, 13%);
+  --bg-paper: hsla(36, 26%, 91%, 0.94);
+  --bg-paper-ink: hsl(28, 18%, 16%);
+  --bg-subtle: hsla(36, 25%, 90%, 0.06);
+  --bg-hover: hsla(36, 28%, 90%, 0.11);
+
+  --text-primary: hsl(38, 30%, 91%);
+  --text-secondary: hsl(36, 14%, 68%);
+  --text-muted: hsl(34, 10%, 50%);
+  --text-on-gold: hsl(30, 18%, 10%);
+
+  --accent-gold: hsl(38, 48%, 58%);
+  --accent-gold-soft: hsla(38, 48%, 58%, 0.16);
+  --accent-seal: hsl(6, 62%, 46%);
+  --accent-seal-text: hsl(38, 38%, 94%);
+  --accent-celadon: hsl(162, 18%, 48%);
+
+  --border-hairline: hsla(36, 24%, 78%, 0.12);
+  --border-strong: hsla(38, 42%, 58%, 0.28);
+
+  --scrim-top: hsla(28, 16%, 7%, 0.62);
+  --scrim-mid: hsla(28, 16%, 7%, 0.36);
+  --scrim-bot: hsla(28, 16%, 7%, 0.86);
+
+  --shadow-soft: 0 12px 36px rgba(0, 0, 0, 0.42);
+  --shadow-deep: 0 24px 64px rgba(0, 0, 0, 0.58);
+  --shadow-inset: inset 0 1px 0 rgba(255, 245, 224, 0.07);
+}
+
+/* Day Xuan Paper Theme (宣纸素雅 · 松烟墨 · 暗铜金) */
+html[data-theme="day"] {
+  --bg-base: hsl(38, 34%, 93%);
+  --bg-elevated: hsla(38, 36%, 95%, 0.82);
+  --bg-panel: hsla(38, 32%, 95%, 0.88);
+  --bg-panel-solid: hsl(38, 32%, 94%);
+  --bg-paper: hsla(39, 38%, 95%, 0.96);
+  --bg-paper-ink: hsl(28, 18%, 16%);
+  --bg-subtle: hsla(28, 20%, 20%, 0.055);
+  --bg-hover: hsla(28, 20%, 20%, 0.1);
+
+  --text-primary: hsl(28, 18%, 16%);
+  --text-secondary: hsl(28, 12%, 38%);
+  --text-muted: hsl(28, 10%, 54%);
+  --text-on-gold: hsl(38, 40%, 96%);
+
+  --accent-gold: hsl(34, 48%, 38%);
+  --accent-gold-soft: hsla(34, 48%, 38%, 0.13);
+  --accent-seal: hsl(6, 66%, 44%);
+  --accent-seal-text: hsl(38, 40%, 96%);
+  --accent-celadon: hsl(164, 24%, 34%);
+
+  --border-hairline: hsla(28, 22%, 24%, 0.13);
+  --border-strong: hsla(34, 42%, 38%, 0.28);
+
+  --scrim-top: hsla(38, 32%, 92%, 0.55);
+  --scrim-mid: hsla(38, 28%, 90%, 0.35);
+  --scrim-bot: hsla(36, 26%, 86%, 0.72);
+
+  --shadow-soft: 0 10px 30px rgba(42, 30, 18, 0.11);
+  --shadow-deep: 0 22px 54px rgba(42, 30, 18, 0.18);
+  --shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
