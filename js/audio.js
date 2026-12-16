@@ -120,31 +120,59 @@ class ZenAudioEngine {
     wetG.connect(this.reverb);
   }
 
-  // 1. 古刹梵钟 (Ancient Bronze Temple Bell with inharmonic partials & slow beating)
+  // 1. 古刹梵钟 (Monumental Ancient Bronze Temple Bell with deep 73.4Hz sub-hum & wood-on-bronze impact bloom)
   playTempleBell(intensity = 1) {
     const ctx = this.ensureContext();
     if (!ctx) return;
     const now = ctx.currentTime;
-    const vol = Math.min(1.25, Math.max(0.35, intensity));
+    const vol = Math.min(1.25, Math.max(0.45, intensity));
 
     // Heavy wooden ram thud transient
     const thumpOsc = ctx.createOscillator();
     const thumpGain = ctx.createGain();
     thumpOsc.type = 'triangle';
-    thumpOsc.frequency.setValueAtTime(145, now);
-    thumpOsc.frequency.exponentialRampToValueAtTime(52, now + 0.14);
-    thumpGain.gain.setValueAtTime(0.35 * vol, now);
-    thumpGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+    thumpOsc.frequency.setValueAtTime(140, now);
+    thumpOsc.frequency.exponentialRampToValueAtTime(46, now + 0.16);
+    thumpGain.gain.setValueAtTime(0.42 * vol, now);
+    thumpGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.25);
     thumpOsc.connect(thumpGain);
-    this._connectWetDry(thumpGain, 0.2, 0.9);
+    this._connectWetDry(thumpGain, 0.22, 0.92);
     thumpOsc.start(now);
-    thumpOsc.stop(now + 0.25);
+    thumpOsc.stop(now + 0.28);
 
-    // Bronze bell inharmonic modal partials (paired slightly detuned for temple shimmer)
+    // Wood-on-bronze impact bloom (320Hz noise burst + 1340Hz metallic attack)
+    const bloomSrc = ctx.createBufferSource();
+    bloomSrc.buffer = this.noiseBuffer;
+    const bloomBp = ctx.createBiquadFilter();
+    bloomBp.type = 'bandpass';
+    bloomBp.frequency.value = 320;
+    bloomBp.Q.value = 2.4;
+    const bloomGain = ctx.createGain();
+    bloomGain.gain.setValueAtTime(0.42 * vol, now);
+    bloomGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.36);
+    bloomSrc.connect(bloomBp);
+    bloomBp.connect(bloomGain);
+    this._connectWetDry(bloomGain, 0.35, 0.8);
+    bloomSrc.start(now);
+    bloomSrc.stop(now + 0.4);
+
+    const clangOsc = ctx.createOscillator();
+    const clangGain = ctx.createGain();
+    clangOsc.type = 'sine';
+    clangOsc.frequency.setValueAtTime(1340, now);
+    clangGain.gain.setValueAtTime(0.08 * vol, now);
+    clangGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
+    clangOsc.connect(clangGain);
+    this._connectWetDry(clangGain, 0.42, 0.65);
+    clangOsc.start(now);
+    clangOsc.stop(now + 0.48);
+
+    // Bronze bell inharmonic modal partials (paired slightly detuned for temple shimmer + deep 73.4Hz hum)
     const modes = [
-      { freq: 110, detune: 0.7, amp: 0.34, dur: 8.5 },
-      { freq: 220.4, detune: 1.2, amp: 0.24, dur: 6.8 },
-      { freq: 263.8, detune: 1.5, amp: 0.15, dur: 5.5 },
+      { freq: 73.4, detune: 0.7, amp: 0.26, dur: 9.8 },
+      { freq: 110, detune: 0.7, amp: 0.34, dur: 8.8 },
+      { freq: 220.4, detune: 1.2, amp: 0.24, dur: 7.0 },
+      { freq: 263.8, detune: 1.5, amp: 0.15, dur: 5.6 },
       { freq: 331.2, detune: 1.8, amp: 0.13, dur: 4.8 },
       { freq: 441.5, detune: 2.1, amp: 0.1, dur: 4.0 },
       { freq: 588.6, detune: 2.4, amp: 0.06, dur: 3.1 },
@@ -163,13 +191,34 @@ class ZenAudioEngine {
         g.gain.linearRampToValueAtTime(amp, now + 0.012 + idx * 0.005);
         g.gain.exponentialRampToValueAtTime(0.0001, now + m.dur);
         osc.connect(g);
-        this._connectWetDry(g, 0.52, 0.75);
+        this._connectWetDry(g, 0.55, 0.76);
         osc.start(now);
-        osc.stop(now + m.dur + 0.1);
+        osc.stop(now + m.dur + 0.12);
       });
     });
 
-    this.haptic(Math.round(24 * vol));
+    this.haptic(Math.round(28 * vol));
+  }
+
+  // Subtle wooden rope tension creak cue while pulling back striker
+  playRopeCreak() {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const src = ctx.createBufferSource();
+    src.buffer = this.noiseBuffer;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = 520 + Math.random() * 140;
+    bp.Q.value = 4.2;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.045, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
+    src.connect(bp);
+    bp.connect(g);
+    g.connect(this.master);
+    src.start(now);
+    src.stop(now + 0.11);
   }
 
   // 2. 静心木鱼 (Hollow Camphor-Wood Fish)

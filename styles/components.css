@@ -90,46 +90,43 @@
   }
 }
 
-/* Temple Bell SVG Assembly */
+/* Photorealistic Temple Bell Canvas Pavilion */
 .bell-assembly {
   position: relative;
-  width: min(100%, 480px);
+  width: min(100%, 780px);
   display: flex;
   flex-direction: column;
   align-items: center;
-  cursor: pointer;
 }
 
-.bell-svg {
+.bell-physics-canvas {
   width: 100%;
-  height: auto;
-  max-height: 350px;
-  overflow: visible;
-  filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.48));
-}
-
-#bell-body-group {
-  transform-origin: 240px 48px;
-  transition: transform 0.12s ease-out;
-}
-
-#bell-ram-group {
-  transform-origin: 360px 58px;
+  height: 410px;
+  display: block;
   cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
-#bell-ram-group:active {
+.bell-physics-canvas:active {
   cursor: grabbing;
 }
 
+@media (max-width: 640px) {
+  .bell-physics-canvas {
+    height: 320px;
+  }
+}
+
 .ram-tension-bar {
-  width: 180px;
+  width: min(220px, 64%);
   height: 5px;
   border-radius: var(--radius-pill);
-  background: var(--bg-subtle);
+  background: hsla(28, 16%, 12%, 0.6);
   border: 1px solid var(--border-hairline);
   overflow: hidden;
-  margin-top: 4px;
+  margin-top: 2px;
   opacity: 0;
   transition: opacity var(--t-fast);
 }
@@ -145,7 +142,7 @@
   transition: width 40ms linear;
 }
 
-/* Wooden Fish Assembly */
+/* Real Museum Wooden Fish Assembly */
 .muyu-assembly {
   position: relative;
   width: min(100%, 340px);
@@ -153,33 +150,64 @@
   flex-direction: column;
   align-items: center;
   cursor: pointer;
-  padding: 12px 0;
+  padding: 14px 0 18px;
 }
 
-.muyu-svg {
-  width: 100%;
+.muyu-real-stage {
+  position: relative;
+  width: min(100%, 270px);
+  height: 270px;
+  display: grid;
+  place-items: center;
+}
+
+.muyu-velvet-cushion {
+  position: absolute;
+  bottom: 10px;
+  width: 224px;
+  height: 52px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 42%, #8e2c20 0%, #58170f 65%, #2b0905 100%);
+  border: 1.5px solid hsla(38, 56%, 64%, 0.45);
+  box-shadow: 0 18px 28px rgba(0, 0, 0, 0.52), inset 0 2px 6px rgba(255, 220, 175, 0.16);
+}
+
+.muyu-real-img {
+  position: relative;
+  z-index: 2;
+  width: 192px;
   height: auto;
-  max-height: 290px;
-  overflow: visible;
-  filter: drop-shadow(0 18px 26px rgba(0, 0, 0, 0.44));
-}
-
-#muyu-fish-group {
-  transform-origin: 170px 180px;
+  max-height: 238px;
+  object-fit: contain;
+  filter: drop-shadow(0 14px 20px rgba(0, 0, 0, 0.56));
+  transform-origin: center 82%;
   transition: transform 110ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
 }
 
-#muyu-fish-group.is-struck {
-  transform: scale(0.95, 1.03) translateY(5px);
+.muyu-real-img.is-struck {
+  transform: scale(0.96, 1.03) translateY(5px);
+}
+
+.muyu-mallet-svg {
+  position: absolute;
+  right: -12px;
+  top: 26px;
+  width: 120px;
+  height: 110px;
+  z-index: 3;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.45));
 }
 
 #muyu-mallet-group {
-  transform-origin: 300px 95px;
-  transition: transform 90ms ease-out;
+  transform-origin: 96px 24px;
+  transition: transform 95ms ease-out;
 }
 
 #muyu-mallet-group.is-struck {
-  transform: rotate(-20deg) translate(-12px, 12px);
+  transform: rotate(-22deg) translate(-10px, 12px);
 }
 
 /* Singing Bowl Assembly */
