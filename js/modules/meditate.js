@@ -20,7 +20,8 @@ const PATTERNS = [
   { id: 'free', name: '自由默坐观心', desc: '无节律提示，随息自然', phases: null },
 ];
 
-export function initMeditateModule(container, showToast, setZenFocus) {
+export function initMeditateModule(container, showToast, setZenFocus, opts = {}) {
+  const { onSelectScene, onOpenGallery } = opts;
   let durationSec = 15 * 60;
   let remainingSec = durationSec;
   let patternId = 'box';
@@ -33,8 +34,10 @@ export function initMeditateModule(container, showToast, setZenFocus) {
   let smokeParticles = [];
 
   container.innerHTML = `
+    <div id="meditate-scene-strip"></div>
+
     <div class="meditate-layout">
-      <div class="zen-panel meditate-arena" id="meditate-arena">
+      <div class="zen-panel is-scenic meditate-arena" id="meditate-arena">
         <canvas id="incense-smoke-canvas"></canvas>
 
         <div class="meditate-top-readout">
@@ -92,6 +95,7 @@ export function initMeditateModule(container, showToast, setZenFocus) {
           <button type="button" class="pill-btn" id="med-reset-btn">重设</button>
           <button type="button" class="pill-btn is-active" id="med-cue-btn">换气轻磬：开</button>
           <button type="button" class="pill-btn" id="med-focus-btn">沉浸禅定</button>
+          <button type="button" class="pill-btn" id="med-scenic-btn" title="隐藏导航栏静静赏景">净屏赏景</button>
         </div>
       </div>
 
@@ -144,8 +148,20 @@ export function initMeditateModule(container, showToast, setZenFocus) {
   const resetBtn = container.querySelector('#med-reset-btn');
   const cueBtn = container.querySelector('#med-cue-btn');
   const focusBtn = container.querySelector('#med-focus-btn');
+  const scenicBtn = container.querySelector('#med-scenic-btn');
   const totalMinsEl = container.querySelector('#med-total-mins');
   const totalIncenseEl = container.querySelector('#med-total-incense');
+
+  if (onSelectScene) {
+    import('./scenes.js').then(({ mountSceneStrip }) => {
+      mountSceneStrip(
+        container.querySelector('#meditate-scene-strip'),
+        onSelectScene,
+        onOpenGallery,
+        false
+      );
+    });
+  }
 
   function resizeSmokeCanvas() {
     const rect = arena.getBoundingClientRect();
@@ -355,6 +371,11 @@ export function initMeditateModule(container, showToast, setZenFocus) {
     const next = document.body.dataset.zenFocus !== 'true';
     setZenFocus(next);
     if (next && !running) startOrPause();
+  });
+
+  scenicBtn.addEventListener('click', () => {
+    const next = document.body.dataset.zenFocus !== 'true';
+    setZenFocus(next);
   });
 
   // Duration presets

@@ -26,7 +26,9 @@ const DEFAULT_WISHES = [
 function createInitialState() {
   return {
     theme: 'night',
-    scene: 'night',
+    scene: 'bell-tower',
+    autoScene: true,
+    sceneAudioSync: false,
     streakDays: 1,
     lastActiveDate: todayKey(),
     bellCount: 0,
@@ -133,6 +135,16 @@ export const store = {
 
   setScene(scene) {
     state = { ...state, scene };
+    emit();
+  },
+
+  setAutoScene(autoScene) {
+    state = { ...state, autoScene: Boolean(autoScene) };
+    emit();
+  },
+
+  setSceneAudioSync(sceneAudioSync) {
+    state = { ...state, sceneAudioSync: Boolean(sceneAudioSync) };
     emit();
   },
 

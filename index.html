@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="night" data-scene="night">
+<html lang="zh-CN" data-theme="night" data-scene="bell-tower">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>清境 · 禅修诵经 — 撞钟·木鱼·诵经·打坐·祈福</title>
-  <meta name="description" content="清境禅修是一个融合宋韵美学的东方线上静修空间，提供古刹撞钟、静心木鱼、西藏颂钵、经典诵经抄经、108颗念珠、一炷香打坐调息、摇签与莲灯祈愿池，支持PC与手机H5。" />
+  <meta name="description" content="清境禅修是一个融合宋韵美学的东方线上静修空间，内置大雄佛堂、静心禅房、古刹钟楼、禅院书阁、雪山古寺、竹林听雨、月下莲池、古寺晨山八大场景，支持撞钟、木鱼、诵经抄经、打坐调息与祈福禅签。" />
   <meta property="og:title" content="清境 · 禅修诵经" />
   <meta property="og:description" content="一念清净，万物自在。在线撞钟、敲木鱼、诵经抄经、打坐调息、每日禅签与放莲灯。" />
   <meta property="og:type" content="website" />
@@ -27,8 +27,8 @@
 <body>
   <!-- Layered Scene Backdrop & Live Atmosphere Canvas -->
   <div class="backdrop-layer" aria-hidden="true">
-    <img id="scene-img-a" class="scene-backdrop is-visible" src="./assets/scene-night.webp" alt="" decoding="async" />
-    <img id="scene-img-b" class="scene-backdrop" src="./assets/scene-dawn.webp" alt="" decoding="async" />
+    <img id="scene-img-a" class="scene-backdrop is-visible" src="./assets/scene-bell-tower.webp" alt="" decoding="async" />
+    <img id="scene-img-b" class="scene-backdrop" src="./assets/scene-buddha-hall.webp" alt="" decoding="async" />
     <div class="backdrop-scrim"></div>
     <canvas id="atmosphere-canvas"></canvas>
     <div class="paper-grain"></div>
@@ -63,13 +63,13 @@
         </nav>
 
         <div class="header-actions">
-          <button type="button" class="header-btn" id="scene-cycle-btn" title="切换禅院境象" aria-label="切换禅院境象">
+          <button type="button" class="header-btn" id="scene-gallery-btn" aria-haspopup="dialog" title="选择禅院场景（共8境）" aria-label="打开禅院八境画廊">
             <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M3 18h18" />
               <path d="M5 18l5-8 4 5 3-4 4 7" />
               <circle cx="17" cy="7" r="2.2" />
             </svg>
-            <span id="scene-label">夜月</span>
+            <span id="scene-label">古刹钟楼</span>
           </button>
 
           <button type="button" class="header-btn" id="mixer-toggle-btn" aria-expanded="false" aria-controls="mixer-popover" title="白噪音与清音混音台">
@@ -147,6 +147,9 @@
 
   <!-- Ambient Soundscape Mixer Popover -->
   <aside id="mixer-popover" class="popover-panel" role="dialog" aria-label="禅院清音混音" hidden></aside>
+
+  <!-- Visual 8-Scene Gallery Modal -->
+  <div id="scene-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="禅院境象画廊" hidden></div>
 
   <!-- Practice Journal Scroll Modal -->
   <div id="journal-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="个人修行录" hidden></div>

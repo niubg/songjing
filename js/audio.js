@@ -541,6 +541,14 @@ class ZenAudioEngine {
     return { ...this.channels };
   }
 
+  applyChannelMap(map = {}) {
+    this.ensureContext();
+    ['rain', 'stream', 'wind', 'drone', 'chimes'].forEach((k) => {
+      this.setChannel(k, map[k] ?? 0);
+    });
+    return { ...this.channels };
+  }
+
   setMuted(muted) {
     this.muted = Boolean(muted);
     if (this.master && this.ctx) {

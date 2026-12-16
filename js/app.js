@@ -4,6 +4,7 @@
 
 import { store } from './store.js';
 import { zenAudio } from './audio.js';
+import { SCENES, VIEW_DEFAULT_SCENE, getSceneById } from './data/scenes.js';
 import { initAtmosphereCanvas } from './canvas/atmosphere.js';
 import { initBellModule } from './modules/bell.js';
 import { initSutraModule } from './modules/sutra.js';
@@ -11,12 +12,7 @@ import { initMeditateModule } from './modules/meditate.js';
 import { initBlessingModule } from './modules/blessing.js';
 import { initMixerPopover } from './modules/mixer.js';
 import { initJournalModal } from './modules/journal.js';
-
-const SCENES = [
-  { id: 'night', label: '夜月', src: './assets/scene-night.webp', fallback: './assets/scene-night.jpg' },
-  { id: 'dawn', label: '晨山', src: './assets/scene-dawn.webp', fallback: './assets/scene-dawn.jpg' },
-  { id: 'bamboo', label: '竹雨', src: './assets/scene-bamboo.webp', fallback: './assets/scene-bamboo.jpg' },
-];
+import { initSceneGallery } from './modules/scenes.js';
 
 const VIEW_ORDER = ['bell', 'sutra', 'meditate', 'blessing'];
 
@@ -44,7 +40,6 @@ function bootstrap() {
   let frontImg = imgA;
   let backImg = imgB;
 
-  const sceneCycleBtn = document.getElementById('scene-cycle-btn');
   const sceneLabelEl = document.getElementById('scene-label');
   const themeToggleBtn = document.getElementById('theme-toggle-btn');
   const themeLabelEl = document.getElementById('theme-label');
@@ -61,43 +56,7 @@ function bootstrap() {
     }
   }
 
-  function applyScene(sceneId, immediate = false) {
-    const info = SCENES.find((s) => s.id === sceneId) || SCENES[0];
-    document.documentElement.dataset.scene = info.id;
-    sceneLabelEl.textContent = info.label;
-    atmosphere.setScene(info.id);
-
-    if (immediate) {
-      frontImg.src = info.src;
-      frontImg.onerror = () => {
-        frontImg.onerror = null;
-        frontImg.src = info.fallback;
-      };
-      frontImg.classList.add('is-visible');
-      backImg.classList.remove('is-visible');
-      return;
-    }
-
-    backImg.onerror = () => {
-      backImg.onerror = null;
-      backImg.src = info.fallback;
-    };
-    backImg.src = info.src;
-    backImg.classList.add('is-visible');
-    frontImg.classList.remove('is-visible');
-    const prevFront = frontImg;
-    frontImg = backImg;
-    backImg = prevFront;
-  }
-
-  function setZenFocus(enabled) {
-    document.body.dataset.zenFocus = enabled ? 'true' : 'false';
-    zenExitBtn.hidden = !enabled;
-  }
-
-  zenExitBtn.addEventListener('click', () => setZenFocus(false));
-
-  // Initialize Popover & Modal
+  // Initialize Popover & Modals
   const mixer = initMixerPopover(
     document.getElementById('mixer-popover'),
     document.getElementById('mixer-toggle-btn'),
@@ -109,12 +68,99 @@ function bootstrap() {
     showToast
   );
 
+  function applyScene(sceneId, { immediate = false, syncAudio = false } = {}) {
+    const info = getSceneById(sceneId);
+    document.documentElement.dataset.scene = info.id;
+    sceneLabelEl.textContent = info.name;
+    atmosphere.setScene(info.id);
+
+    if (immediate) {
+      frontImg.onerror = () => {
+        frontImg.onerror = null;
+        frontImg.src = info.fallback;
+      };
+      frontImg.src = info.src;
+      frontImg.classList.add('is-visible');
+      backImg.classList.remove('is-visible');
+    } else if (frontImg.getAttribute('data-scene-id') !== info.id) {
+      backImg.onerror = () => {
+        backImg.onerror = null;
+        backImg.src = info.fallback;
+      };
+      backImg.src = info.src;
+      backImg.setAttribute('data-scene-id', info.id);
+      backImg.classList.add('is-visible');
+      frontImg.classList.remove('is-visible');
+      const prevFront = frontImg;
+      frontImg = backImg;
+      backImg = prevFront;
+    }
+    frontImg.setAttribute('data-scene-id', info.id);
+
+    if (syncAudio && info.soundProfile && !zenAudio.muted) {
+      const shouldPlay = store.getState().sceneAudioSync || zenAudio.isAnyPlaying();
+      if (shouldPlay) {
+        zenAudio.applyChannelMap(info.soundProfile);
+        mixer.syncUI();
+      }
+    }
+  }
+
+  function handleSelectScene(sceneId, { userInitiated = false } = {}) {
+    const info = getSceneById(sceneId);
+    if (userInitiated) {
+      store.setAutoScene(false);
+    }
+    store.setScene(info.id);
+    applyScene(info.id, { immediate: false, syncAudio: true });
+    if (userInitiated) {
+      showToast(`已入驻「${info.name}」`);
+    }
+  }
+
+  const sceneGallery = initSceneGallery(
+    document.getElementById('scene-modal'),
+    document.getElementById('scene-gallery-btn'),
+    handleSelectScene,
+    showToast
+  );
+
+  function setZenFocus(enabled) {
+    document.body.dataset.zenFocus = enabled ? 'true' : 'false';
+    zenExitBtn.hidden = !enabled;
+  }
+
+  zenExitBtn.addEventListener('click', () => setZenFocus(false));
+
+  function handleContextChange(contextKey) {
+    if (!store.getState().autoScene) return;
+    const mappedScene = VIEW_DEFAULT_SCENE[contextKey];
+    if (mappedScene && mappedScene !== store.getState().scene) {
+      store.setScene(mappedScene);
+      applyScene(mappedScene, { immediate: false, syncAudio: true });
+    }
+  }
+
   // Initialize 4 Sanctuary Views
   const viewControllers = {
-    bell: initBellModule(document.getElementById('view-bell')),
+    bell: initBellModule(document.getElementById('view-bell'), {
+      onContextChange: handleContextChange,
+      onSelectScene: handleSelectScene,
+      onOpenGallery: () => sceneGallery.open(),
+    }),
     sutra: initSutraModule(document.getElementById('view-sutra'), showToast),
-    meditate: initMeditateModule(document.getElementById('view-meditate'), showToast, setZenFocus),
-    blessing: initBlessingModule(document.getElementById('view-blessing'), showToast),
+    meditate: initMeditateModule(
+      document.getElementById('view-meditate'),
+      showToast,
+      setZenFocus,
+      {
+        onSelectScene: handleSelectScene,
+        onOpenGallery: () => sceneGallery.open(),
+      }
+    ),
+    blessing: initBlessingModule(document.getElementById('view-blessing'), showToast, {
+      onContextChange: handleContextChange,
+    }),
   };
 
   let activeView = 'bell';
@@ -139,6 +185,10 @@ function bootstrap() {
 
     if (nextView !== 'meditate') setZenFocus(false);
     viewControllers[nextView]?.onShow?.();
+
+    const ctxKey = viewControllers[nextView]?.getContext?.() || nextView;
+    handleContextChange(ctxKey);
+
     history.replaceState(null, '', `#${nextView}`);
   }
 
@@ -149,16 +199,6 @@ function bootstrap() {
   document.getElementById('brand-home').addEventListener('click', (e) => {
     e.preventDefault();
     switchView('bell');
-  });
-
-  // Scene Switcher
-  sceneCycleBtn.addEventListener('click', () => {
-    const cur = store.getState().scene;
-    const idx = SCENES.findIndex((s) => s.id === cur);
-    const next = SCENES[(idx + 1) % SCENES.length];
-    store.setScene(next.id);
-    applyScene(next.id, false);
-    showToast(`禅院境象已切换为「${next.label}」`);
   });
 
   // Theme Switcher
@@ -179,6 +219,7 @@ function bootstrap() {
     if (e.key === 'Escape') {
       mixer.close();
       journal.close();
+      sceneGallery.close();
       setZenFocus(false);
       return;
     }
@@ -206,7 +247,12 @@ function bootstrap() {
   // Initial State Hydration
   const initialState = store.getState();
   applyTheme(initialState.theme || 'night');
-  applyScene(initialState.scene || 'night', true);
+
+  // Ensure stored scene exists in 8-scene catalog
+  const validInitialScene = SCENES.some((s) => s.id === initialState.scene)
+    ? initialState.scene
+    : 'bell-tower';
+  applyScene(validInitialScene, { immediate: true, syncAudio: false });
 
   const hashView = window.location.hash.replace('#', '');
   if (VIEW_ORDER.includes(hashView) && hashView !== 'bell') {

@@ -16,7 +16,8 @@ const BELL_QUOTES = [
 
 const MERIT_PRESETS = ['功德 +1', '烦恼 -1', '心平气和', '福慧双增', '自在安然'];
 
-export function initBellModule(container) {
+export function initBellModule(container, opts = {}) {
+  const { onContextChange, onSelectScene, onOpenGallery } = opts;
   let activeTool = 'bell'; // 'bell' | 'muyu' | 'bowl'
   let ripples = [];
   let rippleRaf = 0;
@@ -42,7 +43,7 @@ export function initBellModule(container) {
       <p class="sanctuary-quote" id="bell-sanctuary-quote">闻钟声，烦恼轻，智慧长，菩提生</p>
     </div>
 
-    <div class="zen-panel instrument-stage" id="bell-stage-panel">
+    <div class="zen-panel is-scenic instrument-stage" id="bell-stage-panel">
       <canvas class="instrument-canvas" id="instrument-ripple-canvas"></canvas>
       <div class="float-layer" id="instrument-float-layer"></div>
 
@@ -153,7 +154,7 @@ export function initBellModule(container) {
           <div class="counter-badge">今日撞钟 <strong id="bell-count-num">0</strong> 声</div>
           <button type="button" class="pill-btn is-primary" id="bell-strike-btn">敲响梵钟</button>
         </div>
-        <p class="instrument-hint">点击钟身 / 按空格键即刻敲响 · 也可向右拖拽撞木蓄力后松手</p>
+        <p class="instrument-hint">轻触钟身即刻敲响 · 也可向右拖拽撞木蓄力后松手</p>
       </div>
 
       <!-- 2. WOODEN FISH (静心木鱼) -->
@@ -211,7 +212,7 @@ export function initBellModule(container) {
             <span id="muyu-bpm-val">72</span>
           </div>
         </div>
-        <p class="instrument-hint">轻敲木鱼或按空格键 · 可自定义祈愿飘字与自动定速跟诵</p>
+        <p class="instrument-hint">轻触木鱼修行 · 可自定义祈愿飘字与自动定速跟诵</p>
       </div>
 
       <!-- 3. TIBETAN SINGING BOWL (西藏颂钵) -->
@@ -261,6 +262,8 @@ export function initBellModule(container) {
         </div>
         <p class="instrument-hint">点击颂钵轻敲鸣响 · 长按颂钵或“磨钵泛音”可听持续共鸣</p>
       </div>
+
+      <div id="bell-scene-strip"></div>
     </div>
   `;
 
@@ -580,11 +583,24 @@ export function initBellModule(container) {
     }
     if (tool !== 'bowl') endBowlRub();
     resizeRippleCanvas();
+    const ctxKey = tool === 'bell' ? 'bell' : `bell:${tool}`;
+    onContextChange?.(ctxKey);
   }
 
   toolTabs.forEach((btn) => {
     btn.addEventListener('click', () => selectTool(btn.dataset.tool));
   });
+
+  if (onSelectScene) {
+    import('./scenes.js').then(({ mountSceneStrip }) => {
+      mountSceneStrip(
+        container.querySelector('#bell-scene-strip'),
+        onSelectScene,
+        onOpenGallery,
+        true
+      );
+    });
+  }
 
   function syncFromStore(s) {
     bellCountEl.textContent = String(s.bellCount);
@@ -597,6 +613,9 @@ export function initBellModule(container) {
   syncFromStore(store.getState());
 
   return {
+    getContext() {
+      return activeTool === 'bell' ? 'bell' : `bell:${activeTool}`;
+    },
     handleSpace() {
       if (activeTool === 'bell') strikeBell(1);
       else if (activeTool === 'muyu') strikeMuyu();

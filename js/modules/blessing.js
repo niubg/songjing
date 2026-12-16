@@ -19,7 +19,8 @@ const LANTERN_COLORS = {
   jade: { petal: '#eef4ef', core: '#fff9e6', glow: 'rgba(218, 236, 224, 0.52)' },
 };
 
-export function initBlessingModule(container, showToast) {
+export function initBlessingModule(container, showToast, opts = {}) {
+  const { onContextChange } = opts;
   let subTab = 'fortune'; // 'fortune' | 'pond'
   let isShaking = false;
   let currentFortune = null;
@@ -40,7 +41,7 @@ export function initBlessingModule(container, showToast) {
     <div class="blessing-body">
       <!-- 1. DAILY ZEN FORTUNE (每日禅签) -->
       <div class="fortune-stage" id="panel-fortune">
-        <div class="zen-panel tube-panel">
+        <div class="zen-panel is-scenic tube-panel">
           <svg class="tube-svg" id="fortune-tube-svg" viewBox="0 0 220 270" xmlns="http://www.w3.org/2000/svg" role="button" tabindex="0" aria-label="点击或摇晃竹签筒求今日禅签">
             <defs>
               <linearGradient id="bambooCyl" x1="0" y1="0" x2="1" y2="0">
@@ -521,6 +522,7 @@ export function initBlessingModule(container, showToast) {
         syncLanternPositions();
         if (!pondRaf) pondRaf = requestAnimationFrame(renderPond);
       }
+      onContextChange?.(subTab === 'pond' ? 'blessing:pond' : 'blessing');
     });
   });
 
@@ -541,6 +543,9 @@ export function initBlessingModule(container, showToast) {
   syncLanternPositions();
 
   return {
+    getContext() {
+      return subTab === 'pond' ? 'blessing:pond' : 'blessing';
+    },
     handleSpace() {
       if (subTab === 'fortune') shakeAndDraw(false);
     },

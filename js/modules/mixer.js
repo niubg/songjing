@@ -107,5 +107,8 @@ export function initMixerPopover(popoverEl, toggleBtn, statusDot) {
     close() {
       setOpen(false);
     },
+    syncUI() {
+      refreshUI();
+    },
   };
 }
