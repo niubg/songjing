@@ -1592,3 +1592,503 @@ html[data-theme="day"] .sanctuary-quote {
     min-height: 390px;
   }
 }
+
+/* ---------- 7. PLAYFUL ZEN GAMES HUB & DAILY QUESTS (禅游雅趣 · 今日禅课) ---------- */
+
+.play-shell {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.play-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
+}
+
+.play-sub-tabs {
+  max-width: 100%;
+}
+
+.quest-summary-pill {
+  gap: 8px;
+}
+
+.quest-summary-pill strong {
+  color: var(--accent-gold);
+  font-weight: 600;
+}
+
+.quest-summary-pill.is-claimable {
+  border-color: var(--accent-gold);
+  background: var(--accent-gold-soft);
+}
+
+.play-stage-panel {
+  padding: 18px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.game-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.game-panel[hidden] {
+  display: none !important;
+}
+
+.game-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.track-selector {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.track-bpm {
+  opacity: 0.72;
+  font-size: 11px;
+  font-family: var(--font-mono);
+}
+
+.game-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.game-hud {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.hud-cell {
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  background: hsla(28, 16%, 10%, 0.56);
+  border: 1px solid var(--border-hairline);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+
+html[data-theme="day"] .hud-cell {
+  background: hsla(38, 34%, 94%, 0.8);
+}
+
+.hud-cell span {
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.hud-cell strong {
+  font-family: var(--font-display);
+  font-size: 18px;
+  color: var(--accent-gold);
+  font-weight: 500;
+}
+
+.game-canvas-stage {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  background: #100e0c;
+  box-shadow: var(--shadow-inset);
+}
+
+.rhythm-stage {
+  height: 360px;
+}
+
+.worry-stage {
+  height: 390px;
+}
+
+.garden-stage {
+  height: 410px;
+}
+
+#rhythm-canvas,
+#worry-canvas,
+#garden-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.game-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  overflow-y: auto;
+  background: rgba(12, 10, 8, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.game-overlay[hidden] {
+  display: none !important;
+}
+
+.overlay-card {
+  width: min(440px, 100%);
+  padding: 22px 20px;
+  border-radius: var(--radius-md);
+  background: var(--bg-panel-solid);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-deep);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.overlay-kicker {
+  font-size: 11.5px;
+  letter-spacing: 0.16em;
+  color: var(--accent-gold);
+}
+
+.overlay-card h3 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: var(--text-primary);
+}
+
+.overlay-card p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.overlay-hint kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-subtle);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--accent-gold);
+}
+
+.result-seal {
+  width: 60px;
+  height: 60px;
+  border-radius: 8px;
+  border: 2px solid var(--accent-seal);
+  color: var(--accent-seal);
+  background: hsla(6, 62%, 46%, 0.12);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-calligraphy);
+  font-size: 24px;
+  letter-spacing: 0.08em;
+}
+
+.result-metrics {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 4px 0;
+}
+
+.result-metrics div {
+  padding: 8px 10px;
+  border-radius: var(--radius-xs);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+}
+
+.result-metrics span {
+  display: block;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.result-metrics strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 16px;
+  color: var(--text-primary);
+}
+
+.rhythm-pads {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.rhythm-pad {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 66px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border-strong);
+  background: hsla(28, 16%, 12%, 0.72);
+  color: var(--text-primary);
+  transition: transform 0.08s ease, border-color 0.08s ease, background-color 0.08s ease;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html[data-theme="day"] .rhythm-pad {
+  background: hsla(38, 34%, 95%, 0.88);
+}
+
+.rhythm-pad.is-muyu:hover,
+.rhythm-pad.is-muyu.is-pressed {
+  border-color: var(--accent-gold);
+  background: var(--accent-gold-soft);
+  transform: scale(0.985);
+}
+
+.rhythm-pad.is-bell:hover,
+.rhythm-pad.is-bell.is-pressed {
+  border-color: var(--accent-seal);
+  background: hsla(6, 62%, 46%, 0.16);
+  transform: scale(0.985);
+}
+
+.pad-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-calligraphy);
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.rhythm-pad.is-muyu .pad-icon {
+  background: hsla(38, 60%, 54%, 0.22);
+  color: var(--accent-gold);
+  border: 1px solid hsla(38, 60%, 54%, 0.5);
+}
+
+.rhythm-pad.is-bell .pad-icon {
+  background: hsla(6, 62%, 46%, 0.2);
+  color: var(--accent-seal);
+  border: 1px solid hsla(6, 62%, 46%, 0.5);
+}
+
+.pad-label {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  min-width: 0;
+}
+
+.pad-label strong {
+  font-size: 14.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+.pad-label small {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.garden-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tool-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.garden-status-pill {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  background: rgba(18, 14, 10, 0.72);
+  color: #efe5d0;
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  pointer-events: none;
+  max-width: calc(100% - 24px);
+}
+
+/* Daily Quests in Journal */
+.quest-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.quest-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.quest-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+}
+
+.quest-item.is-done {
+  border-color: hsla(38, 60%, 54%, 0.45);
+  background: var(--accent-gold-soft);
+}
+
+.quest-item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.quest-item-info strong {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.quest-item-info span {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.quest-progress {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--accent-gold);
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .play-stage-panel {
+    padding: 12px;
+  }
+
+  .game-hud {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rhythm-stage {
+    height: 320px;
+  }
+
+  .worry-stage {
+    height: 345px;
+  }
+
+  .garden-stage {
+    height: 325px;
+  }
+
+  .game-overlay {
+    padding: 10px;
+  }
+
+  .overlay-card {
+    padding: 14px 14px;
+    gap: 7px;
+  }
+
+  .overlay-card h3 {
+    font-size: 17px;
+  }
+
+  .overlay-card p {
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  .result-seal {
+    width: 44px;
+    height: 44px;
+    font-size: 18px;
+  }
+
+  .result-metrics {
+    gap: 6px;
+    margin: 2px 0;
+  }
+
+  .result-metrics div {
+    padding: 6px 8px;
+  }
+
+  .result-metrics strong {
+    font-size: 14px;
+  }
+
+  .rhythm-pad {
+    gap: 8px;
+    padding: 8px 10px;
+    min-height: 58px;
+  }
+
+  .pad-icon {
+    width: 32px;
+    height: 32px;
+    font-size: 17px;
+  }
+
+  .pad-label strong {
+    font-size: 13.5px;
+  }
+}

@@ -23,6 +23,16 @@ const DEFAULT_WISHES = [
   { id: 'seed-3', text: '所求皆如愿，所行化坦途', color: 'jade', x: 0.74, y: 0.62, createdAt: '初愿' },
 ];
 
+function freshDailyQuests(date = todayKey()) {
+  return {
+    date,
+    strikes: 0,
+    chantOrMeditate: 0,
+    playCount: 0,
+    bonusClaimed: false,
+  };
+}
+
 function createInitialState() {
   return {
     theme: 'night',
@@ -44,6 +54,15 @@ function createInitialState() {
     dailyFortune: null, // { date: 'YYYY-MM-DD', id: 1 }
     wishes: [...DEFAULT_WISHES],
     recentLogs: [],
+    rhythmBestScore: 0,
+    rhythmMaxCombo: 0,
+    rhythmPlays: 0,
+    worriesCleared: 0,
+    worryBestScore: 0,
+    gardenCreations: 0,
+    bonusMerit: 0,
+    questCompletedEver: false,
+    dailyQuests: freshDailyQuests(),
   };
 }
 
@@ -73,6 +92,11 @@ function loadState() {
       }
       merged.lastActiveDate = today;
     }
+    if (!merged.dailyQuests || merged.dailyQuests.date !== today) {
+      merged.dailyQuests = freshDailyQuests(today);
+    } else {
+      merged.dailyQuests = { ...freshDailyQuests(today), ...merged.dailyQuests };
+    }
     return merged;
   } catch {
     return base;
@@ -101,6 +125,22 @@ function emit() {
   }
 }
 
+function ensureDailyQuests(s = state) {
+  const today = todayKey();
+  if (!s.dailyQuests || s.dailyQuests.date !== today) {
+    return freshDailyQuests(today);
+  }
+  return { ...freshDailyQuests(today), ...s.dailyQuests };
+}
+
+function withDailyQuest(s, field, amount = 1) {
+  const baseQuests = ensureDailyQuests(s);
+  return {
+    ...baseQuests,
+    [field]: (baseQuests[field] || 0) + amount,
+  };
+}
+
 function touchActiveDate() {
   const today = todayKey();
   if (state.lastActiveDate !== today) {
@@ -109,6 +149,7 @@ function touchActiveDate() {
     const diff = Math.round((cur - prev) / 86400000);
     state.streakDays = diff === 1 ? state.streakDays + 1 : 1;
     state.lastActiveDate = today;
+    state.dailyQuests = freshDailyQuests(today);
   }
 }
 
@@ -156,7 +197,11 @@ export const store = {
 
   recordBell(logMsg) {
     touchActiveDate();
-    state = { ...state, bellCount: state.bellCount + 1 };
+    state = {
+      ...state,
+      bellCount: state.bellCount + 1,
+      dailyQuests: withDailyQuest(state, 'strikes', 1),
+    };
     if (logMsg) appendLog(logMsg);
     emit();
   },
@@ -164,7 +209,11 @@ export const store = {
   recordMuyu() {
     touchActiveDate();
     const next = state.muyuCount + 1;
-    state = { ...state, muyuCount: next };
+    state = {
+      ...state,
+      muyuCount: next,
+      dailyQuests: withDailyQuest(state, 'strikes', 1),
+    };
     if (next === 1 || next % 108 === 0) {
       appendLog(`叩击木鱼累计 ${next} 声`);
     }
@@ -173,14 +222,22 @@ export const store = {
 
   recordBowl(logMsg) {
     touchActiveDate();
-    state = { ...state, bowlCount: state.bowlCount + 1 };
+    state = {
+      ...state,
+      bowlCount: state.bowlCount + 1,
+      dailyQuests: withDailyQuest(state, 'strikes', 1),
+    };
     if (logMsg) appendLog(logMsg);
     emit();
   },
 
   recordSutraComplete(title) {
     touchActiveDate();
-    state = { ...state, sutraCount: state.sutraCount + 1 };
+    state = {
+      ...state,
+      sutraCount: state.sutraCount + 1,
+      dailyQuests: withDailyQuest(state, 'chantOrMeditate', 1),
+    };
     appendLog(`恭诵《${title}》圆满`);
     emit();
   },
@@ -189,7 +246,14 @@ export const store = {
     touchActiveDate();
     const prev = state.tracedChars;
     const next = prev + count;
-    state = { ...state, tracedChars: next };
+    const crossedThreshold = Math.floor(next / 10) > Math.floor(prev / 10);
+    state = {
+      ...state,
+      tracedChars: next,
+      dailyQuests: crossedThreshold
+        ? withDailyQuest(state, 'chantOrMeditate', 1)
+        : ensureDailyQuests(state),
+    };
     if (Math.floor(next / 50) > Math.floor(prev / 50)) {
       appendLog(`静心抄经《${title}》累计 ${next} 字`);
     }
@@ -202,6 +266,7 @@ export const store = {
       ...state,
       meditateMinutes: state.meditateMinutes + Math.max(1, Math.round(minutes)),
       incenseBurned: state.incenseBurned + (completedIncense ? 1 : 0),
+      dailyQuests: withDailyQuest(state, 'chantOrMeditate', 1),
     };
     appendLog(`打坐调息 ${Math.max(1, Math.round(minutes))} 分钟${completedIncense ? '（一炷香圆）' : ''}`);
     emit();
@@ -217,7 +282,14 @@ export const store = {
       rounds += 1;
       completedRound = true;
     }
-    state = { ...state, beadCount: bead, malaRounds: rounds };
+    state = {
+      ...state,
+      beadCount: bead,
+      malaRounds: rounds,
+      dailyQuests: completedRound
+        ? withDailyQuest(state, 'chantOrMeditate', 1)
+        : ensureDailyQuests(state),
+    };
     if (completedRound) {
       appendLog(`盘念珠圆满第 ${rounds} 串（108颗）`);
     }
@@ -261,6 +333,68 @@ export const store = {
     return wish;
   },
 
+  recordRhythmResult({ score = 0, maxCombo = 0, accuracy = 100, trackName = '梵音曲', rank = '清净' } = {}) {
+    touchActiveDate();
+    state = {
+      ...state,
+      rhythmBestScore: Math.max(state.rhythmBestScore || 0, score),
+      rhythmMaxCombo: Math.max(state.rhythmMaxCombo || 0, maxCombo),
+      rhythmPlays: (state.rhythmPlays || 0) + 1,
+      dailyQuests: withDailyQuest(state, 'playCount', 1),
+    };
+    appendLog(`梵音音游《${trackName}》获「${rank}」境（${score}分 · ${accuracy}%）`);
+    emit();
+  },
+
+  recordWorrySession({ cleared = 0, score = 0, modeLabel = '净心' } = {}) {
+    touchActiveDate();
+    const cleanCleared = Math.max(0, Math.round(cleared));
+    const cleanScore = Math.max(0, Math.round(score));
+    state = {
+      ...state,
+      worriesCleared: (state.worriesCleared || 0) + cleanCleared,
+      worryBestScore: Math.max(state.worryBestScore || 0, cleanScore),
+      dailyQuests:
+        cleanCleared > 0
+          ? withDailyQuest(state, 'playCount', 1)
+          : ensureDailyQuests(state),
+    };
+    if (cleanCleared > 0) {
+      appendLog(`破妄消烦（${modeLabel}）化解 ${cleanCleared} 念 · 得分 ${cleanScore}`);
+    }
+    emit();
+  },
+
+  recordGardenAction(logMsg, countAsPlay = true) {
+    touchActiveDate();
+    state = {
+      ...state,
+      gardenCreations: (state.gardenCreations || 0) + 1,
+      dailyQuests: countAsPlay
+        ? withDailyQuest(state, 'playCount', 1)
+        : ensureDailyQuests(state),
+    };
+    if (logMsg) appendLog(logMsg);
+    emit();
+  },
+
+  claimDailyQuestBonus() {
+    touchActiveDate();
+    const q = ensureDailyQuests(state);
+    if (q.bonusClaimed || q.strikes < 10 || q.chantOrMeditate < 1 || q.playCount < 1) {
+      return false;
+    }
+    state = {
+      ...state,
+      bonusMerit: (state.bonusMerit || 0) + 50,
+      questCompletedEver: true,
+      dailyQuests: { ...q, bonusClaimed: true },
+    };
+    appendLog('今日禅课圆满，领取回向功德 +50');
+    emit();
+    return true;
+  },
+
   resetAll() {
     state = createInitialState();
     emit();
@@ -276,7 +410,11 @@ export function getCultivationScore(s = state) {
     s.tracedChars * 2 +
     s.meditateMinutes * 8 +
     s.malaRounds * 60 +
-    s.beadCount * 1
+    s.beadCount * 1 +
+    (s.rhythmPlays || 0) * 15 +
+    (s.worriesCleared || 0) * 2 +
+    (s.gardenCreations || 0) * 8 +
+    (s.bonusMerit || 0)
   );
 }
 
@@ -313,7 +451,57 @@ export function getZenSeals(s = state) {
     { id: 'sutra', name: '心经诵毕', hint: '圆满诵读经典 1 遍', earned: s.sutraCount >= 1 },
     { id: 'trace', name: '墨韵抄经', hint: '抄经描红满 30 字', earned: s.tracedChars >= 30 },
     { id: 'wish', name: '莲灯寄愿', hint: '在祈愿池放一盏莲灯', earned: s.wishes.some((w) => !w.id.startsWith('seed-')) },
+    { id: 'rhythm', name: '梵音宗师', hint: '木鱼音游单局最高连击达 30', earned: (s.rhythmMaxCombo || 0) >= 30 },
+    { id: 'worry', name: '拂尘破妄', hint: '破妄消烦累计化解 50 朵烦恼墨泡', earned: (s.worriesCleared || 0) >= 50 },
+    { id: 'garden', name: '枯山造境', hint: '枯山水禅庭完成 5 次造景创作', earned: (s.gardenCreations || 0) >= 5 },
+    {
+      id: 'quest',
+      name: '日课圆满',
+      hint: '完成今日全部三项禅课并领取回向功德',
+      earned: Boolean(s.questCompletedEver || ensureDailyQuests(s).bonusClaimed),
+    },
   ];
+}
+
+export function getDailyQuestStatus(s = state) {
+  const q = ensureDailyQuests(s);
+  const items = [
+    {
+      id: 'strikes',
+      label: '晨钟叩响',
+      desc: '今日敲钟、叩木鱼或击引磬满 10 声',
+      current: Math.min(10, q.strikes || 0),
+      target: 10,
+      done: (q.strikes || 0) >= 10,
+    },
+    {
+      id: 'chantOrMeditate',
+      label: '诵读或静坐',
+      desc: '今日诵经、抄经、盘完念珠或打坐 1 次',
+      current: Math.min(1, q.chantOrMeditate || 0),
+      target: 1,
+      done: (q.chantOrMeditate || 0) >= 1,
+    },
+    {
+      id: 'playCount',
+      label: '禅游净心',
+      desc: '今日体验一次「禅游雅趣」修心互动',
+      current: Math.min(1, q.playCount || 0),
+      target: 1,
+      done: (q.playCount || 0) >= 1,
+    },
+  ];
+  const completedCount = items.filter((it) => it.done).length;
+  const allDone = completedCount === items.length;
+  return {
+    date: q.date,
+    items,
+    completedCount,
+    totalCount: items.length,
+    allDone,
+    bonusClaimed: Boolean(q.bonusClaimed),
+    canClaim: allDone && !q.bonusClaimed,
+  };
 }
 
 export function getTodayKey() {

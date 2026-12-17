@@ -436,10 +436,10 @@ body[data-zen-focus="true"]:hover #site-header {
     bottom: 0;
     z-index: var(--z-mobile-nav);
     height: calc(var(--mobile-nav-h) + env(safe-area-inset-bottom, 0px));
-    padding: 6px 10px calc(6px + env(safe-area-inset-bottom, 0px));
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 4px;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 2px;
     background: var(--bg-panel);
     backdrop-filter: blur(18px) saturate(1.18);
     -webkit-backdrop-filter: blur(18px) saturate(1.18);
@@ -448,15 +448,17 @@ body[data-zen-focus="true"]:hover #site-header {
   }
 
   .mobile-tab {
+    min-width: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 3px;
+    padding: 2px 1px;
     border-radius: var(--radius-sm);
     color: var(--text-muted);
-    font-size: 11px;
-    letter-spacing: 0.08em;
+    font-size: 10.5px;
+    letter-spacing: 0.04em;
     transition: color var(--t-fast), background-color var(--t-fast);
   }
 

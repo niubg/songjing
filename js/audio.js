@@ -609,6 +609,114 @@ class ZenAudioEngine {
     if (this.muted) return false;
     return Object.values(this.channels).some((v) => v > 0.01);
   }
+
+  // Pentatonic chime progression (宫商角徵羽) for Zen games
+  playPentatonicNote(stepIdx = 0, velocity = 0.85) {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const scale = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51];
+    const safeIdx = ((Math.round(stepIdx) % scale.length) + scale.length) % scale.length;
+    const freq = scale[safeIdx];
+    const vol = Math.min(1.1, Math.max(0.25, velocity));
+    const now = ctx.currentTime;
+
+    const osc = ctx.createOscillator();
+    const overtone = ctx.createOscillator();
+    const gain = ctx.createGain();
+    const overGain = ctx.createGain();
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+
+    overtone.type = 'triangle';
+    overtone.frequency.setValueAtTime(freq * 2, now);
+    overGain.gain.setValueAtTime(0.14 * vol, now);
+    overGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.16 * vol, now + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.72);
+
+    osc.connect(gain);
+    overtone.connect(overGain);
+    overGain.connect(gain);
+    this._connectWetDry(gain, 0.52, 0.68);
+
+    osc.start(now);
+    overtone.start(now);
+    osc.stop(now + 0.75);
+    overtone.stop(now + 0.2);
+  }
+
+  // Ethereal lotus/perfect crystal harmonic bloom
+  playPerfectBloom() {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const freqs = [783.99, 1046.5, 1318.51];
+    freqs.forEach((f, idx) => {
+      const start = now + idx * 0.025;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f, start);
+      g.gain.setValueAtTime(0.0001, start);
+      g.gain.linearRampToValueAtTime(0.065, start + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, start + 0.9);
+      osc.connect(g);
+      this._connectWetDry(g, 0.7, 0.35);
+      osc.start(start);
+      osc.stop(start + 0.95);
+    });
+  }
+
+  // Gentle muted wooden clack on miss / calm lantern tap
+  playMissSoft() {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(195, now);
+    osc.frequency.exponentialRampToValueAtTime(92, now + 0.11);
+    g.gain.setValueAtTime(0.11, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+    osc.connect(g);
+    this._connectWetDry(g, 0.14, 0.75);
+    osc.start(now);
+    osc.stop(now + 0.14);
+  }
+
+  // Throttled granular gravel/sand raking whisper for Zen garden
+  playSandRake() {
+    const perfNow = performance.now();
+    if (this._lastRakeAt && perfNow - this._lastRakeAt < 78) return;
+    this._lastRakeAt = perfNow;
+
+    const ctx = this.ensureContext();
+    if (!ctx || !this.noiseBuffer) return;
+    const now = ctx.currentTime;
+    const src = ctx.createBufferSource();
+    src.buffer = this.noiseBuffer;
+
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(2100 + Math.random() * 650, now);
+    bp.Q.value = 1.35;
+
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(0.085, now + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.1);
+
+    src.connect(bp);
+    bp.connect(g);
+    this._connectWetDry(g, 0.18, 0.65);
+
+    const offset = Math.random() * 2.5;
+    src.start(now, offset, 0.12);
+  }
 }
 
 export const zenAudio = new ZenAudioEngine();

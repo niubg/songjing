@@ -13,8 +13,9 @@ import { initBlessingModule } from './modules/blessing.js';
 import { initMixerPopover } from './modules/mixer.js';
 import { initJournalModal } from './modules/journal.js';
 import { initSceneGallery } from './modules/scenes.js';
+import { initGamesModule } from './modules/games.js';
 
-const VIEW_ORDER = ['bell', 'sutra', 'meditate', 'blessing'];
+const VIEW_ORDER = ['bell', 'sutra', 'meditate', 'blessing', 'play'];
 
 function createToastManager(rootEl) {
   return function showToast(message) {
@@ -161,6 +162,10 @@ function bootstrap() {
     blessing: initBlessingModule(document.getElementById('view-blessing'), showToast, {
       onContextChange: handleContextChange,
     }),
+    play: initGamesModule(document.getElementById('view-play'), showToast, {
+      onContextChange: handleContextChange,
+      onOpenJournal: () => document.getElementById('journal-open-btn')?.click(),
+    }),
   };
 
   let activeView = 'bell';
@@ -228,9 +233,12 @@ function bootstrap() {
     else if (e.key === '2') switchView('sutra');
     else if (e.key === '3') switchView('meditate');
     else if (e.key === '4') switchView('blessing');
+    else if (e.key === '5') switchView('play');
     else if (e.key === 'm' || e.key === 'M') {
       const muted = mixer.toggleMute();
       showToast(muted ? '禅院已全部静音' : '声音已恢复');
+    } else if (viewControllers[activeView]?.handleKey?.(e)) {
+      return;
     } else if (e.code === 'Space') {
       e.preventDefault();
       viewControllers[activeView]?.handleSpace?.();

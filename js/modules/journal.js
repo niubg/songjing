@@ -2,7 +2,7 @@
  * Personal Zen Practice Journal Modal (个人修行录 · 境界与印记)
  */
 
-import { store, getRealmInfo, getZenSeals } from '../store.js';
+import { store, getRealmInfo, getZenSeals, getDailyQuestStatus } from '../store.js';
 
 export function initJournalModal(modalEl, openBtn, showToast) {
   let confirmReset = false;
@@ -11,6 +11,7 @@ export function initJournalModal(modalEl, openBtn, showToast) {
     const s = store.getState();
     const realm = getRealmInfo(s);
     const seals = getZenSeals(s);
+    const quests = getDailyQuestStatus(s);
 
     const logsHtml =
       s.recentLogs.length > 0
@@ -43,6 +44,33 @@ export function initJournalModal(modalEl, openBtn, showToast) {
           <div class="stat-tile"><span>静坐调息</span><strong>${s.meditateMinutes} 分钟</strong></div>
           <div class="stat-tile"><span>诵经圆满</span><strong>${s.sutraCount} 遍</strong></div>
           <div class="stat-tile"><span>抄经描红</span><strong>${s.tracedChars} 字</strong></div>
+          <div class="stat-tile"><span>破妄化解</span><strong>${s.worriesCleared || 0} 念</strong></div>
+          <div class="stat-tile"><span>音游连击</span><strong>${s.rhythmMaxCombo || 0} 连</strong></div>
+          <div class="stat-tile"><span>枯山造景</span><strong>${s.gardenCreations || 0} 境</strong></div>
+        </div>
+
+        <div>
+          <div class="quest-header-row">
+            <h3 class="side-section-title" style="margin:0;">今日禅课（${quests.completedCount}/${quests.totalCount}）</h3>
+            <button type="button" class="pill-btn ${quests.canClaim ? 'is-primary' : ''}" id="journal-claim-quest-btn" ${quests.canClaim ? '' : 'disabled'}>
+              ${quests.bonusClaimed ? '今日功德已回向 ✓' : quests.allDone ? '领取今日功德 (+50)' : '三课圆满可领 (+50)'}
+            </button>
+          </div>
+          <div class="quest-list">
+            ${quests.items
+              .map(
+                (item) => `
+              <div class="quest-item ${item.done ? 'is-done' : ''}">
+                <div class="quest-item-info">
+                  <strong>${item.label}</strong>
+                  <span>${item.desc}</span>
+                </div>
+                <span class="quest-progress">${item.current} / ${item.target} ${item.done ? '✓' : ''}</span>
+              </div>
+            `
+              )
+              .join('')}
+          </div>
         </div>
 
         <div>
@@ -72,6 +100,12 @@ export function initJournalModal(modalEl, openBtn, showToast) {
     `;
 
     modalEl.querySelector('#journal-close-btn').addEventListener('click', close);
+    modalEl.querySelector('#journal-claim-quest-btn').addEventListener('click', () => {
+      if (store.claimDailyQuestBonus()) {
+        showToast('今日禅课圆满，已领取 +50 功德回向');
+        render();
+      }
+    });
     modalEl.querySelector('#journal-reset-btn').addEventListener('click', () => {
       if (!confirmReset) {
         confirmReset = true;
