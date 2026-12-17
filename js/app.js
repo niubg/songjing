@@ -157,6 +157,10 @@ function bootstrap() {
       {
         onSelectScene: handleSelectScene,
         onOpenGallery: () => sceneGallery.open(),
+        onEnterWorld: (sceneId) => {
+          switchView('play');
+          viewControllers.play.enterWorldScene?.(sceneId, { walkToCushion: true });
+        },
       }
     ),
     blessing: initBlessingModule(document.getElementById('view-blessing'), showToast, {
@@ -164,6 +168,7 @@ function bootstrap() {
     }),
     play: initGamesModule(document.getElementById('view-play'), showToast, {
       onContextChange: handleContextChange,
+      onSelectScene: (sceneId) => handleSelectScene(sceneId, { userInitiated: false }),
       onOpenJournal: () => document.getElementById('journal-open-btn')?.click(),
     }),
   };
@@ -226,6 +231,7 @@ function bootstrap() {
       journal.close();
       sceneGallery.close();
       setZenFocus(false);
+      viewControllers[activeView]?.handleEscape?.();
       return;
     }
 
@@ -243,6 +249,14 @@ function bootstrap() {
       e.preventDefault();
       viewControllers[activeView]?.handleSpace?.();
     }
+  });
+
+  document.addEventListener('keyup', (e) => {
+    viewControllers[activeView]?.handleKeyUp?.(e);
+  });
+
+  window.addEventListener('blur', () => {
+    viewControllers[activeView]?.clearKeys?.();
   });
 
   // Global first-gesture audio unlock for iOS Safari & Chrome Mobile

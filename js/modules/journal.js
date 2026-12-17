@@ -42,11 +42,14 @@ export function initJournalModal(modalEl, openBtn, showToast) {
           <div class="stat-tile"><span>木鱼功德</span><strong>${s.muyuCount} 声</strong></div>
           <div class="stat-tile"><span>盘玩念珠</span><strong>${s.malaRounds} 串 (${s.beadCount})</strong></div>
           <div class="stat-tile"><span>静坐调息</span><strong>${s.meditateMinutes} 分钟</strong></div>
+          <div class="stat-tile"><span>敬香礼佛</span><strong>${s.incenseOfferings || 0} 柱</strong></div>
+          <div class="stat-tile"><span>游历八境</span><strong>${s.visitedRooms?.length || 1} / 8</strong></div>
           <div class="stat-tile"><span>诵经圆满</span><strong>${s.sutraCount} 遍</strong></div>
           <div class="stat-tile"><span>抄经描红</span><strong>${s.tracedChars} 字</strong></div>
           <div class="stat-tile"><span>破妄化解</span><strong>${s.worriesCleared || 0} 念</strong></div>
           <div class="stat-tile"><span>音游连击</span><strong>${s.rhythmMaxCombo || 0} 连</strong></div>
           <div class="stat-tile"><span>枯山造景</span><strong>${s.gardenCreations || 0} 境</strong></div>
+          <div class="stat-tile"><span>今日禅课</span><strong>${quests.completedCount}/${quests.totalCount}</strong></div>
         </div>
 
         <div>

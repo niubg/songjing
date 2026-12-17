@@ -717,6 +717,121 @@ class ZenAudioEngine {
     const offset = Math.random() * 2.5;
     src.start(now, offset, 0.12);
   }
+
+  // Subtle surface-aware footstep for temple exploration (throttled >= 180ms)
+  playFootstep(surface = 'wood') {
+    const perfNow = performance.now();
+    if (this._lastStepAt && perfNow - this._lastStepAt < 180) return;
+    this._lastStepAt = perfNow;
+
+    const ctx = this.ensureContext();
+    if (!ctx || !this.noiseBuffer) return;
+    const now = ctx.currentTime;
+    const pitchJitter = 0.92 + Math.random() * 0.16;
+
+    const src = ctx.createBufferSource();
+    src.buffer = this.noiseBuffer;
+
+    const filter = ctx.createBiquadFilter();
+    const nGain = ctx.createGain();
+
+    if (surface === 'snow') {
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(2600 * pitchJitter, now);
+      filter.Q.value = 0.9;
+      nGain.gain.setValueAtTime(0.0001, now);
+      nGain.gain.linearRampToValueAtTime(0.055, now + 0.015);
+      nGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.095);
+    } else if (surface === 'stone') {
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(1350 * pitchJitter, now);
+      filter.Q.value = 1.6;
+      nGain.gain.setValueAtTime(0.0001, now);
+      nGain.gain.linearRampToValueAtTime(0.06, now + 0.008);
+      nGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.075);
+    } else {
+      // 'wood' temple floorboard tap + warm subtle body thud
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(420 * pitchJitter, now);
+      nGain.gain.setValueAtTime(0.0001, now);
+      nGain.gain.linearRampToValueAtTime(0.075, now + 0.008);
+      nGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.095);
+
+      const thud = ctx.createOscillator();
+      const tGain = ctx.createGain();
+      thud.type = 'triangle';
+      thud.frequency.setValueAtTime(115 * pitchJitter, now);
+      thud.frequency.exponentialRampToValueAtTime(65, now + 0.08);
+      tGain.gain.setValueAtTime(0.055, now);
+      tGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
+      thud.connect(tGain);
+      this._connectWetDry(tGain, 0.22, 0.72);
+      thud.start(now);
+      thud.stop(now + 0.1);
+    }
+
+    src.connect(filter);
+    filter.connect(nGain);
+    this._connectWetDry(nGain, 0.24, 0.7);
+    src.start(now, Math.random() * 2.5, 0.11);
+  }
+
+  // Whisper-soft cloth rustle when sitting down, standing up, or bowing
+  playClothRustle() {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.noiseBuffer) return;
+    const now = ctx.currentTime;
+
+    const src = ctx.createBufferSource();
+    src.buffer = this.noiseBuffer;
+
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(950, now);
+    bp.Q.value = 1.1;
+
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(0.045, now + 0.06);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
+
+    src.connect(bp);
+    bp.connect(g);
+    this._connectWetDry(g, 0.2, 0.75);
+    src.start(now, Math.random() * 2.0, 0.26);
+  }
+
+  // Subtle temple doorway resonance + distant pentatonic chime
+  playDoorTransition() {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(160, now);
+    osc.frequency.exponentialRampToValueAtTime(95, now + 0.28);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(0.065, now + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
+    osc.connect(g);
+    this._connectWetDry(g, 0.45, 0.55);
+    osc.start(now);
+    osc.stop(now + 0.34);
+
+    const chime = ctx.createOscillator();
+    const cg = ctx.createGain();
+    chime.type = 'sine';
+    chime.frequency.setValueAtTime(783.99, now + 0.08);
+    cg.gain.setValueAtTime(0.0001, now + 0.08);
+    cg.gain.linearRampToValueAtTime(0.045, now + 0.11);
+    cg.gain.exponentialRampToValueAtTime(0.0001, now + 1.15);
+    chime.connect(cg);
+    this._connectWetDry(cg, 0.72, 0.35);
+    chime.start(now + 0.08);
+    chime.stop(now + 1.2);
+  }
 }
 
 export const zenAudio = new ZenAudioEngine();

@@ -101,7 +101,8 @@ export const VIEW_DEFAULT_SCENE = {
   meditate: 'meditation-room',
   blessing: 'buddha-hall',
   'blessing:pond': 'night',
-  play: 'bamboo',
+  play: 'buddha-hall',
+  'play:rhythm': 'bamboo',
   'play:worry': 'night',
   'play:garden': 'meditation-room',
 };

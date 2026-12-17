@@ -63,6 +63,11 @@ function createInitialState() {
     bonusMerit: 0,
     questCompletedEver: false,
     dailyQuests: freshDailyQuests(),
+    avatarName: '清风居士',
+    avatarStyle: 'scholar',
+    visitedRooms: ['buddha-hall'],
+    worldMeditationSec: 0,
+    incenseOfferings: 0,
   };
 }
 
@@ -78,6 +83,15 @@ function loadState() {
     }
     if (!Array.isArray(merged.recentLogs)) {
       merged.recentLogs = [];
+    }
+    if (!Array.isArray(merged.visitedRooms) || merged.visitedRooms.length === 0) {
+      merged.visitedRooms = ['buddha-hall'];
+    }
+    if (typeof merged.avatarName !== 'string' || !merged.avatarName.trim()) {
+      merged.avatarName = '清风居士';
+    }
+    if (!['scholar', 'monk', 'maiden'].includes(merged.avatarStyle)) {
+      merged.avatarStyle = 'scholar';
     }
     // Check daily streak update
     const today = todayKey();
@@ -378,6 +392,66 @@ export const store = {
     emit();
   },
 
+  setAvatarProfile({ name, style }) {
+    const cleanName = typeof name === 'string' && name.trim() ? name.trim().slice(0, 10) : '清风居士';
+    const validStyle = ['scholar', 'monk', 'maiden'].includes(style) ? style : state.avatarStyle;
+    state = {
+      ...state,
+      avatarName: cleanName,
+      avatarStyle: validStyle,
+    };
+    emit();
+  },
+
+  recordRoomVisit(sceneId) {
+    if (!sceneId) return;
+    const prev = Array.isArray(state.visitedRooms) ? state.visitedRooms : ['buddha-hall'];
+    if (prev.includes(sceneId)) return;
+    touchActiveDate();
+    const next = [...prev, sceneId];
+    state = { ...state, visitedRooms: next };
+    if (next.length === 4) {
+      appendLog('行禅游寺：已参访禅院四境殿堂');
+    } else if (next.length >= 8) {
+      appendLog('云游八境圆满：踏遍禅院全部八处清境');
+    }
+    emit();
+  },
+
+  recordIncenseOffering(sceneName = '大雄佛堂') {
+    touchActiveDate();
+    state = {
+      ...state,
+      incenseOfferings: (state.incenseOfferings || 0) + 1,
+      dailyQuests: withDailyQuest(state, 'playCount', 1),
+    };
+    appendLog(`化身于「${sceneName}」敬香礼佛`);
+    emit();
+  },
+
+  recordWorldMeditation(seconds, sceneName = '大雄佛堂') {
+    const cleanSec = Math.max(0, Math.round(seconds));
+    if (cleanSec <= 0) return;
+    touchActiveDate();
+    const earnedMin = cleanSec >= 10 ? Math.max(1, Math.round(cleanSec / 60)) : 0;
+    let nextQuests = ensureDailyQuests(state);
+    if (cleanSec >= 10) {
+      nextQuests = withDailyQuest({ ...state, dailyQuests: nextQuests }, 'chantOrMeditate', 1);
+      nextQuests = withDailyQuest({ ...state, dailyQuests: nextQuests }, 'playCount', 1);
+    }
+    state = {
+      ...state,
+      worldMeditationSec: (state.worldMeditationSec || 0) + cleanSec,
+      meditateMinutes: state.meditateMinutes + earnedMin,
+      dailyQuests: nextQuests,
+    };
+    if (cleanSec >= 10) {
+      const label = cleanSec >= 60 ? `${Math.round(cleanSec / 60)} 分钟` : `${cleanSec} 秒`;
+      appendLog(`化身入「${sceneName}」蒲团打坐 ${label}`);
+    }
+    emit();
+  },
+
   claimDailyQuestBonus() {
     touchActiveDate();
     const q = ensureDailyQuests(state);
@@ -414,6 +488,8 @@ export function getCultivationScore(s = state) {
     (s.rhythmPlays || 0) * 15 +
     (s.worriesCleared || 0) * 2 +
     (s.gardenCreations || 0) * 8 +
+    (s.incenseOfferings || 0) * 6 +
+    Math.min(8, s.visitedRooms?.length || 0) * 5 +
     (s.bonusMerit || 0)
   );
 }
@@ -454,6 +530,8 @@ export function getZenSeals(s = state) {
     { id: 'rhythm', name: '梵音宗师', hint: '木鱼音游单局最高连击达 30', earned: (s.rhythmMaxCombo || 0) >= 30 },
     { id: 'worry', name: '拂尘破妄', hint: '破妄消烦累计化解 50 朵烦恼墨泡', earned: (s.worriesCleared || 0) >= 50 },
     { id: 'garden', name: '枯山造境', hint: '枯山水禅庭完成 5 次造景创作', earned: (s.gardenCreations || 0) >= 5 },
+    { id: 'pilgrim', name: '云游八境', hint: '操控化身游历禅院全部 8 处实景殿堂', earned: (s.visitedRooms?.length || 0) >= 8 },
+    { id: 'incenseOffer', name: '诚心敬香', hint: '操控化身在佛堂香案敬香礼佛 1 次', earned: (s.incenseOfferings || 0) >= 1 },
     {
       id: 'quest',
       name: '日课圆满',

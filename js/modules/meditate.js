@@ -21,7 +21,7 @@ const PATTERNS = [
 ];
 
 export function initMeditateModule(container, showToast, setZenFocus, opts = {}) {
-  const { onSelectScene, onOpenGallery } = opts;
+  const { onSelectScene, onOpenGallery, onEnterWorld } = opts;
   let durationSec = 15 * 60;
   let remainingSec = durationSec;
   let patternId = 'box';
@@ -95,6 +95,7 @@ export function initMeditateModule(container, showToast, setZenFocus, opts = {})
           <button type="button" class="pill-btn" id="med-reset-btn">重设</button>
           <button type="button" class="pill-btn is-active" id="med-cue-btn">换气轻磬：开</button>
           <button type="button" class="pill-btn" id="med-focus-btn">沉浸禅定</button>
+          <button type="button" class="pill-btn" id="med-enter-world-btn">化身入堂打坐</button>
           <button type="button" class="pill-btn" id="med-scenic-btn" title="隐藏导航栏静静赏景">净屏赏景</button>
         </div>
       </div>
@@ -376,6 +377,16 @@ export function initMeditateModule(container, showToast, setZenFocus, opts = {})
   scenicBtn.addEventListener('click', () => {
     const next = document.body.dataset.zenFocus !== 'true';
     setZenFocus(next);
+  });
+
+  container.querySelector('#med-enter-world-btn')?.addEventListener('click', () => {
+    if (running) {
+      running = false;
+      setZenFocus(false);
+      startBtn.textContent = '继续静坐';
+      startBtn.classList.add('is-primary');
+    }
+    onEnterWorld?.(store.getState().scene);
   });
 
   // Duration presets
